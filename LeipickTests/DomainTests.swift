@@ -1,7 +1,7 @@
 import XCTest
 @testable import Leipick
 final class DomainTests:XCTestCase {
- func testReferenceCalculation(){let p=InspectionCalc(Record(name:"Lamp",numbers:[120,150,15],tags:["Structure","Function"]));XCTAssertGreaterThan(p.percent,0);XCTAssertLessThan(p.percent,100);XCTAssertGreaterThanOrEqual(p.offer,0);XCTAssertLessThanOrEqual(p.offer,150)}
+ func testReferenceCalculation(){let p=InspectionCalc(Record(name:"Lamp",numbers:[120,150,15],tags:["Structure","Function"]));XCTAssertEqual(p.percent,60);XCTAssertEqual(p.offer,75);XCTAssertEqual(p.landed,135);XCTAssertEqual(price(10.04),"10.04")}
  @MainActor func testRoundTripEditDelete() throws {
  let url=URL.temporaryDirectory.appending(path:UUID().uuidString).appending(path:"store.json")
  let store=Studio(file:url);var record=Record(name:"First",numbers:recordFields.map{$0.initial});XCTAssertTrue(store.save(record));record.name="Second";XCTAssertTrue(store.save(record));store.mark(record.id)

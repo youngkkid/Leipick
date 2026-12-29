@@ -57,7 +57,7 @@ struct Theme {
  var ink:Color;var paper:Color;var pop:Color;var wash:Color
 }
 struct IntroView: View {
- let t:Theme;let begin:()->Void
+ let t:Theme;let begin:()->Void;var demo:(()->Void)?=nil
  @Environment(\.accessibilityReduceMotion) var quiet;@State var revealed=false
  var body:some View {
   ScrollView{VStack(alignment:.leading,spacing:22){
@@ -66,6 +66,9 @@ struct IntroView: View {
    Text(t.name).font(.system(size:54,weight:.black,design:.rounded)).minimumScaleFactor(0.65)
    Text(t.slogan).font(.largeTitle.bold());Text(t.intro).font(.title3).fixedSize(horizontal:false,vertical:true)
    Button("Get started",action:begin).buttonStyle(.borderedProminent).tint(t.ink).foregroundStyle(t.paper).controlSize(.large).accessibilityIdentifier("begin")
+   #if DEBUG
+   if let demo { Button("Try with sample data",action:demo).buttonStyle(.bordered).accessibilityIdentifier("debugSamples") }
+   #endif
   }.frame(maxWidth:560,alignment:.leading).padding(26).opacity(revealed ? 1:0.3)}
   .frame(maxWidth:.infinity,maxHeight:.infinity).foregroundStyle(t.ink).background(t.paper)
   .onAppear{withAnimation(quiet ? nil:.easeOut(duration:0.35)){revealed=true}}
@@ -78,7 +81,14 @@ struct Splash: View {
 struct StudioAppRoot<Home:View>:View {
  @StateObject var store=Studio();@State private var splash=true
  let theme:Theme;@ViewBuilder let home:()->Home
- var body:some View{Group{if splash{Splash(t:theme)}else if !store.ledger.onboarded{IntroView(t:theme){_=store.change{$0.onboarded=true}}}else{home()}}.environmentObject(store).preferredColorScheme(.light)
+ @ViewBuilder private var welcome:some View {
+ #if DEBUG
+ IntroView(t:theme,begin:{_=store.change{$0.onboarded=true}},demo:{_=store.change{l in l.onboarded=true;l.entries=[demoRecord()];l.created=1}})
+ #else
+ IntroView(t:theme,begin:{_=store.change{$0.onboarded=true}})
+ #endif
+ }
+ var body:some View{Group{if splash{Splash(t:theme)}else if !store.ledger.onboarded{welcome}else{home()}}.environmentObject(store).preferredColorScheme(.light)
  .tint(theme.ink).task{try? await Task.sleep(for:.milliseconds(500));splash=false}
  .alert("Storage notice",isPresented:Binding(get:{store.warning != nil},set:{if !$0{store.warning=nil}})){Button("OK"){store.warning=nil}}message:{Text(store.warning ?? "")}}
 }

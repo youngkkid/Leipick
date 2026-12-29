@@ -1,6 +1,7 @@
 import SwiftUI
 let it=Theme(name:"Leipick",symbol:"checkmark.seal",eyebrow:"Secondhand inspection office",slogan:"Look twice. Buy once.",intro:"Compare used finds with a weighted condition checklist. Separate the seller's price from repair costs before you make an offer.",ink:Color(hex:0x282441),paper:Color(hex:0xfff2e7),pop:Color(hex:0xe79577),wash:Color(hex:0xebdfd9))
 let recordFields=[FieldSpec("Asking price · currency units",0,10000000,85),FieldSpec("Comparable clean price",0,10000000,110),FieldSpec("Expected repair cost",0,10000000,12)]
+func price(_ v:Double)->String{v.formatted(.number.locale(Locale(identifier:"en_US")).precision(.fractionLength(2)))}
 struct InspectionCalc{
  let r:Record;init(_ r:Record){self.r=r}
  static let checks:[(String,Int,String)] = [("Structure",30,"Check joints, seams and the load-bearing body."),("Function",30,"Try the action the object was designed to perform."),("Completeness",15,"Look for missing parts or fittings."),("Surface",10,"Inspect under light for chips, stains and wear."),("Repairability",15,"Confirm that worn parts can actually be replaced.")]
@@ -24,7 +25,7 @@ struct InspectionDesk:View{
 }
 struct InspectionDetail:View{@EnvironmentObject var s:Studio;let id:UUID;@State var edit=false
  var body:some View{ScrollView{if let r=s.entry(id){let a=InspectionCalc(r);VStack(alignment:.leading,spacing:15){SheetTitle(eyebrow:"Object dossier",title:r.name)
- HStack{Metric(title:"Verified points",value:"\(a.percent)/100");Metric(title:"Cost with repairs",value:f(a.landed))}.padding().background(it.pop,in:RoundedRectangle(cornerRadius:4))
+ HStack{Metric(title:"Verified points",value:"\(a.percent)/100");Metric(title:"Cost with repairs",value:price(a.landed))}.padding().background(it.pop,in:RoundedRectangle(cornerRadius:4))
  NavigationLink{CheckStation(id:id)}label:{ActionTile(title:"Condition checks",detail:"Five weighted evidence categories",symbol:"checklist",t:it)}.accessibilityIdentifier("tool1")
  NavigationLink{CompareFinds(id:id)}label:{ActionTile(title:"Compare finds",detail:"Line up the facts for two objects",symbol:"rectangle.split.2x1",t:it)}.accessibilityIdentifier("tool2")
  NavigationLink{OfferDesk(id:id)}label:{ActionTile(title:"Offer worksheet",detail:"Calculate a condition-adjusted ceiling",symbol:"pencil.and.list.clipboard",t:it)}.accessibilityIdentifier("tool3")
@@ -41,12 +42,12 @@ struct CompareFinds:View{@EnvironmentObject var s:Studio;let id:UUID;@State var 
  else{Text("No second find yet. Your item is compared with its clean-price benchmark. Add another inspection to compare two objects.")}
  let a=InspectionCalc(r)
  HStack{Text(r.name).bold();Spacer();Text(chosen?.name ?? "Clean benchmark").bold()}.padding(12).background(it.pop)
- ForEach(Array([("Asking price",f(r.numbers[0]),f(chosen?.numbers[0] ?? r.numbers[1])),("Repair cost",f(r.numbers[2]),f(chosen?.numbers[2] ?? 0)),("Total cost",f(a.landed),f(chosen.map{InspectionCalc($0).landed} ?? r.numbers[1])),("Verified condition","\(a.percent)%",chosen.map{"\(InspectionCalc($0).percent)%"} ?? "100%")].enumerated()),id:\.offset){_,line in VStack(alignment:.leading){Text(line.0).font(.caption);HStack{Text(line.1);Spacer();Text(line.2)}.font(.title3.monospacedDigit().bold());Divider()}}
+ ForEach(Array([("Asking price",price(r.numbers[0]),price(chosen?.numbers[0] ?? r.numbers[1])),("Repair cost",price(r.numbers[2]),price(chosen?.numbers[2] ?? 0)),("Total cost",price(a.landed),price(chosen.map{InspectionCalc($0).landed} ?? r.numbers[1])),("Verified condition","\(a.percent)%",chosen.map{"\(InspectionCalc($0).percent)%"} ?? "100%")].enumerated()),id:\.offset){_,line in VStack(alignment:.leading){Text(line.0).font(.caption);HStack{Text(line.1);Spacer();Text(line.2)}.font(.title3.monospacedDigit().bold());Divider()}}
  }.padding(20)}}.background(it.paper).foregroundStyle(it.ink)}}
 struct OfferDesk:View{@EnvironmentObject var s:Studio;let id:UUID
  var body:some View{ScrollView{if let r=s.entry(id){let a=InspectionCalc(r);VStack(alignment:.leading,spacing:18){SheetTitle(eyebrow:"Negotiation worksheet",title:"Offer ceiling")
- Text(f(a.offer)).font(.system(size:49,weight:.black,design:.serif)).padding().frame(maxWidth:.infinity,alignment:.leading).background(it.pop)
- Metric(title:"Comparable clean price",value:f(r.numbers[1]));Metric(title:"Condition multiplier",value:"\(a.percent)%");Metric(title:"Less expected repairs",value:f(r.numbers[2]));Divider();Text("Ceiling = clean price × verified points / 100 − repairs, floored at zero. This is your planning rule, not a professional appraisal.").font(.callout);Text(a.offer>=r.numbers[0] ? "Asking price is within your ceiling.":"Asking price exceeds the ceiling by "+f(r.numbers[0]-a.offer)+".").bold()
+ Text(price(a.offer)).font(.system(size:49,weight:.black,design:.serif)).padding().frame(maxWidth:.infinity,alignment:.leading).background(it.pop)
+ Metric(title:"Comparable clean price",value:price(r.numbers[1]));Metric(title:"Condition multiplier",value:"\(a.percent)%");Metric(title:"Less expected repairs",value:price(r.numbers[2]));Divider();Text("Ceiling = clean price × verified points / 100 − repairs, floored at zero. This is your planning rule, not a professional appraisal.").font(.callout);Text(a.offer>=r.numbers[0] ? "Asking price is within your ceiling.":"Asking price exceeds the ceiling by "+price(r.numbers[0]-a.offer)+".").bold()
  }.padding(20)}}.background(it.paper).foregroundStyle(it.ink)}}
 #Preview{InspectionDesk().environmentObject(Studio())}
 

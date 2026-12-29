@@ -6,7 +6,7 @@ final class JourneyTests:XCTestCase {
  func testJourney() throws {
  continueAfterFailure=false;app.launchArguments=["-AppleLanguages","(en)","-AppleLocale","en_US"];app.launch()
  if app.buttons["begin"].waitForExistence(timeout:2){app.buttons["begin"].tap()}
- let row=app.buttons["entry-Porcelain lamp"]
+ if !app.buttons["entry-Reading lamp"].exists { app.buttons["new"].tap();let label=app.textFields["recordName"];label.tap();label.typeText("Reading lamp");app.buttons["save"].tap() };let row=app.buttons["entry-Porcelain lamp"]
  if !row.exists {
  app.buttons["new"].tap();let name=app.textFields["recordName"];XCTAssertTrue(name.waitForExistence(timeout:3));name.tap();name.typeText("Porcelain lamp");app.buttons["save"].tap()
  }
