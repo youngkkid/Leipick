@@ -61,7 +61,7 @@ struct IntroView: View {
  @Environment(\.accessibilityReduceMotion) var quiet;@State var revealed=false
  var body:some View {
   ScrollView{VStack(alignment:.leading,spacing:22){
-   Image(systemName:t.symbol).font(.system(size:72,weight:.light)).foregroundStyle(t.pop).padding(.top,40).accessibilityHidden(true)
+   Image(systemName:t.symbol).font(.system(size:58,weight:.medium)).foregroundStyle(t.ink).frame(width:112,height:112).background(t.pop,in:RoundedRectangle(cornerRadius:26)).padding(.top,40).accessibilityHidden(true)
    Text(t.eyebrow.uppercased()).font(.caption.monospaced().bold()).tracking(2)
    Text(t.name).font(.system(size:54,weight:.black,design:.rounded)).minimumScaleFactor(0.65)
    Text(t.slogan).font(.largeTitle.bold());Text(t.intro).font(.title3).fixedSize(horizontal:false,vertical:true)

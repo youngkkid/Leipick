@@ -1,5 +1,5 @@
 import SwiftUI
-let it=Theme(name:"Leipick",symbol:"checkmark.seal",eyebrow:"Secondhand inspection office",slogan:"Look twice. Buy once.",intro:"Compare used finds with a weighted condition checklist. Separate the seller's price from repair costs before you make an offer.",ink:Color(hex:0x282441),paper:Color(hex:0xfff2e7),pop:Color(hex:0xe79577),wash:Color(hex:0xebdfd9))
+let it=Theme(name:"Leipick",symbol:"checkmark.seal",eyebrow:"Secondhand inspection office",slogan:"Look twice. Buy once.",intro:"Compare used finds with a weighted condition checklist. Separate the seller's price from repair costs before you make an offer.",ink:Color(hex:0x2B2D2F),paper:Color(hex:0xF5F0E9),pop:Color(hex:0xF1C40F),wash:Color(hex:0xD8C8B8))
 let recordFields=[FieldSpec("Asking price · currency units",0,10000000,85),FieldSpec("Comparable clean price",0,10000000,110),FieldSpec("Expected repair cost",0,10000000,12)]
 func price(_ v:Double)->String{v.formatted(.number.locale(Locale(identifier:"en_US")).precision(.fractionLength(2)))}
 struct InspectionCalc{
