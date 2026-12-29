@@ -18,3 +18,9 @@ The full Release UI journey additionally passed on an iPad Air 11-inch M4 simula
 Independent iPhone SE run on iOS 26.5 with enlarged Dynamic Type: 3 unit tests and 1 UI journey passed. Genuine store PNGs were separately inspected for readability and keyboard overlap. No physical device or iOS 18 runtime result is inferred.
 
 The main workspace also launched and was visually checked on a 414 × 896 point iPhone 11 simulator (XR-equivalent viewport; 828 × 1792 native pixels). This was a layout smoke check, not an iPhone XR hardware test.
+
+## HTTPS policy update · 29 December 2026
+
+- Publisher URL: https://leipick-privacy.felinecord7.chatgpt.site. TLS-validated HTTP 200 on the development Mac. The unsigned device Release build passed; its bundled plist and HTML were inspected with the original Bundle ID, iOS 18 deployment target and iPhone-only device family preserved.
+- Release-configured PrivacyTests.testPublishedPolicyAndOfflineCopy passed on the iPhone 17 Pro simulator (iOS 26.5): Settings opened the real hosted policy, the Offline copy control opened the bundled page without network navigation, and Online policy returned to the hosted page. The integration test needs network connectivity.
+- The navigation delegate also routes failed requests, non-success HTTP responses and disallowed main-frame navigation to the same offline loader. Automatic network failure was reviewed in source, not forced by disconnecting the Mac. JavaScript is disabled and the web view uses nonpersistent storage. No signed archive, physical device, iOS 18 runtime, store submission or publisher support-contact verification is claimed for this update. Screenshots and core features were unchanged.
